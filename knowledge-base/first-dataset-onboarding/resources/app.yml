@@ -1,0 +1,19 @@
+resources:
+  apps:
+    first_dataset_onboarding:
+      name: ${var.app_name}
+      description: "First Dataset Onboarding: a step-by-step onboarding flow that hands the user a prompt for their coding agent, which turns their data in S3, ADLS, or GCS into a Unity Catalog table."
+      source_code_path: ..
+      lifecycle:
+        started: true
+      config:
+        command:
+          - uvicorn
+          - app:app
+          - --host
+          - 0.0.0.0
+          - --port
+          - "8000"
+        env:
+          - name: PROMPT_URL
+            value: ${var.prompt_url}
