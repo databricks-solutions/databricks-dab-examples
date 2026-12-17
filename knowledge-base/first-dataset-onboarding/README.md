@@ -12,6 +12,7 @@ The sequence asks one question per screen: organization, work or personal, team 
 | `index.html` | The onboarding sequence. |
 | `prompt.md` | The instructions the coding agent follows. |
 | `resources/app.yml` | The app resource. |
+| `tests/` | Tests for the server. |
 
 ## What is Open in Databricks?
 
@@ -34,6 +35,15 @@ databricks bundle deploy
 
 The first `bundle deploy` creates the app and starts it (`lifecycle.started: true`). Open it from **Compute → Apps**. To push code changes to an app that already exists, run `databricks bundle run first_dataset_onboarding`.
 
+## Local development
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt pytest httpx
+PROMPT_URL=inline uvicorn app:app --reload   # open http://127.0.0.1:8000
+pytest tests
+```
+
 ## How the prompt reaches the agent
 
 Copy prompt copies a short prompt that points at `prompt_url`. By default that's the raw GitHub URL of [prompt.md](prompt.md) on `main`, which any agent can read without signing in. To host the instructions elsewhere, deploy with `--var prompt_url=<url>`. Set it to `inline` and the app copies the full instructions instead, which works before `prompt.md` is published.
@@ -53,3 +63,9 @@ Azure and Google Cloud were tested end to end by running the app, pasting its pr
 - The invite step only records the emails in the browser. It doesn't send invites.
 - The logo is a stand-in sparkle. Swap the `LOGO` SVG in `index.html` for your own.
 - Add `?workspace=<workspace-url>` to the app URL to set the workspace the sequence suggests. Add `?reset=1` to start over.
+
+## Disclaimer
+
+Please note the code in this project is provided for your exploration only, and are not formally supported by Databricks with Service Level Agreements (SLAs). They are provided AS-IS and we do not make any guarantees of any kind. Please do not submit a support ticket relating to any issues arising from the use of these projects. The source in this project is provided subject to the Databricks License. All included or referenced third party libraries are subject to the licenses set forth below.
+
+Any issues discovered through the use of this project should be filed as GitHub Issues on the Repo. They will be reviewed as time permits, but there are no formal SLAs for support.
