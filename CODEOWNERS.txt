@@ -5,3 +5,4 @@
 /uv_bundle @william-conti
 /metric-views @chris-koester-db
 /knowledge-base/startup-signal @rportilla-databricks
+/knowledge-base/first-dataset-onboarding @rportilla-databricks

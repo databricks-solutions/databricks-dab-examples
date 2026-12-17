@@ -1,0 +1,42 @@
+# First Dataset Onboarding
+
+A Databricks App that walks a new user through a short onboarding sequence and ends with a prompt they paste into their coding agent (Claude Code, Cursor, Codex, and others). The agent follows [prompt.md](prompt.md): it signs in to Databricks and the user's cloud through the browser, finds the data, creates the first Unity Catalog table, and runs a first query.
+
+The sequence asks one question per screen: organization, work or personal, team invites, coding agent, workspace, dataset name, where the data lives, its path, and what to do next. It ends with the prompt and a Copy button.
+
+## What's in the bundle
+
+| File | Purpose |
+|---|---|
+| `app.py` | FastAPI server. Serves the page, `/prompt.md`, and `/api/feedback`, which writes feedback to the app log. |
+| `index.html` | The onboarding sequence. |
+| `prompt.md` | The instructions the coding agent follows. |
+| `resources/app.yml` | The app resource. |
+
+## Deploy
+
+```bash
+databricks bundle validate
+databricks bundle deploy
+databricks bundle run first_dataset_onboarding
+```
+
+`bundle deploy` creates the app and uploads the code; `bundle run` deploys the code and starts the app. Open it from **Compute → Apps**.
+
+## How the prompt reaches the agent
+
+Copy prompt copies a short prompt that points at `prompt_url`. By default that's the raw GitHub URL of [prompt.md](prompt.md) on `main`, which any agent can read without signing in. To host the instructions elsewhere, deploy with `--var prompt_url=<url>`. Set it to `inline` and the app copies the full instructions instead, which works before `prompt.md` is published.
+
+## What the instructions cover
+
+| Cloud | Sign-in and reading files | First table | Live external location |
+|---|---|---|---|
+| Amazon S3 | Tested | Tested | Not covered yet |
+| Azure Data Lake Storage | Tested | Not tested yet | Not covered yet |
+| Google Cloud Storage | Tested | Tested | Tested |
+
+## Notes
+
+- The invite step only records the emails in the browser. It doesn't send invites.
+- The logo is a stand-in sparkle. Swap the `LOGO` SVG in `index.html` for your own.
+- Add `?workspace=<workspace-url>` to the app URL to set the workspace the sequence suggests. Add `?reset=1` to start over.
