@@ -38,6 +38,8 @@ databricks metastores current --profile first-dataset
 
 Use `default_catalog_name` from the second command as the catalog, with the `default` schema. Don't assume the catalog is named `workspace`.
 
+If the default catalog is `system`, `samples`, or `hive_metastore`, you can't write to it. Create a catalog for the user instead, with `CREATE CATALOG IF NOT EXISTS first_dataset`, and use its `default` schema. If that's not allowed, ask the user which catalog to use.
+
 If the workspace has no metastore, stop and tell the user. Unity Catalog has to be assigned to the workspace by an account admin in the account console before any table can be created.
 
 Find the SQL warehouse; trial workspaces have a serverless starter warehouse:

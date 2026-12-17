@@ -13,15 +13,26 @@ The sequence asks one question per screen: organization, work or personal, team 
 | `prompt.md` | The instructions the coding agent follows. |
 | `resources/app.yml` | The app resource. |
 
+## What is Open in Databricks?
+
+Open in Databricks is a one-click deployment flow for bundles hosted in a public GitHub repo. A user clicks the button and lands in a workspace with the bundle imported and ready, with no CLI and no local setup. The platform runs `databricks bundle deploy` for them.
+
+> No Databricks account? The button walks you through a free trial signup, then deploys into your new workspace.
+
 ## Deploy
+
+### One-click: Open in Databricks
+
+An Open in Databricks button will be added here once this example is published.
+
+### CLI
 
 ```bash
 databricks bundle validate
 databricks bundle deploy
-databricks bundle run first_dataset_onboarding
 ```
 
-`bundle deploy` creates the app and uploads the code; `bundle run` deploys the code and starts the app. Open it from **Compute → Apps**.
+The first `bundle deploy` creates the app and starts it (`lifecycle.started: true`). Open it from **Compute → Apps**. To push code changes to an app that already exists, run `databricks bundle run first_dataset_onboarding`.
 
 ## How the prompt reaches the agent
 
@@ -29,10 +40,12 @@ Copy prompt copies a short prompt that points at `prompt_url`. By default that's
 
 ## What the instructions cover
 
+Azure and Google Cloud were tested end to end by running the app, pasting its prompt into Claude Code, and querying the table the agent created. Amazon S3 was tested by running the same steps directly.
+
 | Cloud | Sign-in and reading files | First table | Live external location |
 |---|---|---|---|
 | Amazon S3 | Tested | Tested | Not covered yet |
-| Azure Data Lake Storage | Tested | Not tested yet | Not covered yet |
+| Azure Data Lake Storage | Tested | Tested | Not covered yet |
 | Google Cloud Storage | Tested | Tested | Tested |
 
 ## Notes
