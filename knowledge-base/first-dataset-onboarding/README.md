@@ -2,7 +2,7 @@
 
 A Databricks App that walks a new user through a short onboarding sequence and ends with a prompt they paste into their coding agent (Claude Code, Cursor, Codex, and others). The agent follows [prompt.md](prompt.md): it signs in to Databricks and the user's cloud through the browser, finds the data, creates the first Unity Catalog table, and runs a first query.
 
-The sequence asks one question per screen: workspace, dataset name, where the data lives, its path, and what to do next. It ends with the prompt and a Copy button.
+The sequence asks one question per screen: workspace, dataset name, where the data lives, its path, and what to do next. It ends with the prompt and a Copy button, plus a link that opens Genie with "Describe the data in <table>" filled in, ready to send.
 
 ## What's in the bundle
 

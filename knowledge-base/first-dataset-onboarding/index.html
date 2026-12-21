@@ -435,6 +435,9 @@ a.row { display: block; color: inherit; text-decoration: none; }
   function readyHtml() {
     var ds = S.a.dataset || "my_first_dataset";
     var catalogUrl = chosenWorkspace() ? chosenWorkspace() + "/explore/data" : "#";
+    var question = "Describe the data in " + ds;
+    // Genie fills in ?prefill= without sending it, so the user decides whether to ask.
+    var genieUrl = chosenWorkspace() ? chosenWorkspace() + "/one?prefill=" + encodeURIComponent(question) : "#";
     return '<div class="q">' + LOGO + '<div class="qbody"><h1>Your dataset prompt is ready.</h1>' +
       '<p class="desc">Open your agent in any folder and paste this prompt. It sets your agent up for Databricks, ' +
       "then connects your data and creates your first table. No data yet? Paste it anyway.</p>" +
@@ -443,6 +446,8 @@ a.row { display: block; color: inherit; text-decoration: none; }
       '<div class="card">' +
       '<a class="row hl" id="connected" href="' + esc(catalogUrl) + '" target="_blank" rel="noopener">' +
       '<div class="t">My data is connected</div><div class="s">Find ' + esc(ds) + " in Catalog Explorer, in your default catalog or first_dataset</div></a>" +
+      '<a class="row" id="genie" href="' + esc(genieUrl) + '" target="_blank" rel="noopener">' +
+      '<div class="t">Ask Genie about it</div><div class="s">Opens Genie with \u201c' + esc(question) + "\u201d ready to send</div></a>" +
       '<div class="row" id="failed"><div class="t">The prompt didn\'t work</div><div class="s">Tell us what happened</div>' +
       '<div id="fb" hidden><textarea id="fbtext" placeholder="What did your agent do, and where did it stop?"></textarea>' +
       '<button class="send" id="fbsend">Send</button></div></div>' +
@@ -474,8 +479,9 @@ a.row { display: block; color: inherit; text-decoration: none; }
     };
     var conn = document.getElementById("connected");
     var failed = document.getElementById("failed");
-    [conn, failed].forEach(function (el) {
-      el.addEventListener("mouseenter", function () { conn.classList.toggle("hl", el === conn); failed.classList.toggle("hl", el === failed); });
+    var rows = [conn, document.getElementById("genie"), failed];
+    rows.forEach(function (el) {
+      el.addEventListener("mouseenter", function () { rows.forEach(function (x) { x.classList.toggle("hl", x === el); }); });
     });
     failed.addEventListener("click", function (e) {
       if (e.target.closest("#fb")) return;
