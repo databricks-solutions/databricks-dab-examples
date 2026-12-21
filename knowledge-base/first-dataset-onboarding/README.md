@@ -2,7 +2,7 @@
 
 A Databricks App that walks a new user through a short onboarding sequence and ends with a prompt they paste into their coding agent (Claude Code, Cursor, Codex, and others). The agent follows [prompt.md](prompt.md): it signs in to Databricks and the user's cloud through the browser, finds the data, creates the first Unity Catalog table, and runs a first query.
 
-The sequence asks one question per screen: organization, work or personal, team invites, coding agent, workspace, dataset name, where the data lives, its path, and what to do next. It ends with the prompt and a Copy button.
+The sequence asks one question per screen: workspace, dataset name, where the data lives, its path, and what to do next. It ends with the prompt and a Copy button.
 
 ## What's in the bundle
 
@@ -46,7 +46,7 @@ pytest tests
 
 ## How the prompt reaches the agent
 
-Copy prompt copies a short prompt that points at `prompt_url`. By default that's the raw GitHub URL of [prompt.md](prompt.md) on `main`, which any agent can read without signing in. To host the instructions elsewhere, deploy with `--var prompt_url=<url>`. Set it to `inline` and the app copies the full instructions instead, which works before `prompt.md` is published.
+Copy prompt copies a short prompt that points at `prompt_url`. By default that's the raw GitHub URL of [prompt.md](prompt.md) at a fixed commit, which any agent can read without signing in. Because the commit is fixed, a deployed app's instructions don't change when `main` does. When you change `prompt.md`, point `prompt_url` in `databricks.yml` at the new commit. To host the instructions elsewhere, deploy with `--var prompt_url=<url>`. Set it to `inline` and the app copies the full instructions bundled with it instead.
 
 ## What the instructions cover
 
@@ -60,7 +60,6 @@ Azure and Google Cloud were tested end to end by running the app, pasting its pr
 
 ## Notes
 
-- The invite step only records the emails in the browser. It doesn't send invites.
 - The logo is a stand-in sparkle. Swap the `LOGO` SVG in `index.html` for your own.
 - Add `?workspace=<workspace-url>` to the app URL to set the workspace the sequence suggests. Add `?reset=1` to start over.
 

@@ -10,8 +10,8 @@ INDEX = (BASE / "index.html").read_text()
 PROMPT = (BASE / "prompt.md").read_text()
 
 MAX_FEEDBACK_BYTES = 16 * 1024
-# Answers safe to log with feedback. Organization and invite emails are personal data.
-LOGGED_ANSWERS = ("use", "agent", "claude", "source", "goals", "nodata")
+# Answers safe to log with feedback. The workspace URL, path and dataset name can identify the user.
+LOGGED_ANSWERS = ("source", "goals", "nodata")
 
 app = FastAPI()
 
@@ -38,12 +38,8 @@ def public_prompt_url() -> str:
 
 
 @app.api_route("/", methods=["GET", "HEAD"], response_class=HTMLResponse)
-def index(request: Request) -> str:
-    cfg = {
-        "email": request.headers.get("x-forwarded-email") or "you@company.com",
-        "workspace": workspace_host(),
-        "promptUrl": public_prompt_url(),
-    }
+def index() -> str:
+    cfg = {"workspace": workspace_host(), "promptUrl": public_prompt_url()}
     return INDEX.replace("__CFG__", json.dumps(cfg).replace("</", "<\\/"))
 
 

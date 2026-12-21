@@ -12,17 +12,18 @@ Take a new user from "my data is in a bucket" to a Unity Catalog table they have
 - Never ask for, print, or store keys, passwords, or tokens in the chat. Every sign-in in this flow happens in the browser.
 - Don't send the user to UI wizards or dialogs. Every step here has a CLI or API path.
 - Take the workspace URL, data path, and dataset name from the user's message when it has them.
+- Ask before any change that outlasts this session: granting a cloud role or bucket permission, or creating a catalog, storage credential, or external location. Say what you'll grant or create and on which resource, then wait for a yes. The volume and table the user asked for don't need a separate yes.
 
 ## 1. Read the inputs
 
 From the user's message, take:
 
 - the workspace URL
-- the data path: `s3://...`, `abfss://...`, or `gs://...`, pointing at one file or a folder
+- the data path: `s3://...`, `abfss://...`, or `gs://...`, pointing at one file or a folder. If the message says "a file from my computer" or "the samples catalog", follow **A local file or sample data** below instead.
 - the dataset name, which becomes the table name (default `my_first_dataset`)
 - any follow-up goals, such as a Genie space or a dashboard, to handle after the table exists
 
-If the message has no data path, find candidates after step 3:
+If the message names a cloud but no path, find candidates after step 3:
 
 1. List the user's buckets or containers with the cloud CLI.
 2. For each, summarize the folders that hold CSV, JSON, Parquet, or Delta data (a folder with `_delta_log/`): file count, total size, and format.
@@ -38,7 +39,7 @@ databricks metastores current --profile first-dataset
 
 Use `default_catalog_name` from the second command as the catalog, with the `default` schema. Don't assume the catalog is named `workspace`.
 
-If the default catalog is `system`, `samples`, or `hive_metastore`, you can't write to it. Create a catalog for the user instead, with `CREATE CATALOG IF NOT EXISTS first_dataset`, and use its `default` schema. If that's not allowed, ask the user which catalog to use.
+If the default catalog is `system`, `samples`, or `hive_metastore`, you can't write to it. Ask the user before creating a catalog for them with `CREATE CATALOG IF NOT EXISTS first_dataset`, then use its `default` schema. If they say no, or creating it isn't allowed, ask which catalog to use.
 
 If the workspace has no metastore, stop and tell the user. Unity Catalog has to be assigned to the workspace by an account admin in the account console before any table can be created.
 
@@ -87,11 +88,30 @@ This path needs no IAM role and no external location, so it works as soon as the
 
 Delta tables (folders with `_delta_log/`) aren't covered by this skill yet.
 
+## A local file or sample data
+
+- **A file on the user's computer.** Skip step 3. Ask for the file's path if the message doesn't have it, create the volume as in step 4, and copy the file straight in:
+
+  ```bash
+  databricks fs cp --profile first-dataset <local-file> "dbfs:/Volumes/<catalog>/default/first_data/<file>"
+  ```
+
+  Then preview it and create the table as in step 4.
+
+- **Sample data, or no data yet.** Skip steps 3 and 4 and build the table from the samples catalog:
+
+  ```sql
+  CREATE TABLE <catalog>.default.<table> AS SELECT * FROM samples.nyctaxi.trips
+  ```
+
+  For the first query, use an aggregate such as trips and average fare by pickup ZIP code.
+
 ## 5. Connect the bucket live (optional, Google Cloud Storage only)
 
 Do this when the user wants new files to appear without reloading. This skill covers the live connection for Google Cloud Storage only, in the "Live connection" section of the **Google Cloud Storage** section below. For Amazon S3 and Azure Data Lake Storage, stop after step 4. The steps are:
 
-- Create the storage credential first, then read the cloud identity Databricks returns for it. Never guess that identity.
+- Ask the user first, naming the credential, the bucket or container, and the read-only access you'll grant.
+- Create the storage credential, then read the cloud identity Databricks returns for it. Never guess that identity.
 - Grant the identity read access on the bucket or container.
 - Create the external location. If it fails with an access error right after the grant, wait 30 to 60 seconds and try again. Cloud permission changes take that long to apply.
 - Create the table on the cloud path. For CSV, list the columns from the step 4 preview:
@@ -158,11 +178,17 @@ If the user has several subscriptions, select the one that holds the storage acc
 
 ### Read the data
 
-An owner of the storage account can list its containers but can't read files until they hold the **Storage Blob Data Reader** role. Owners don't get it automatically. Grant it to the signed-in user:
+An owner of the storage account can list its containers but can't read files until they hold the **Storage Blob Data Reader** role. Owners don't get it automatically. Check whether the signed-in user has it:
 
 ```bash
 ME=$(az ad signed-in-user show --query id -o tsv)
 SCOPE=$(az storage account show -n <account> -g <group> --query id -o tsv)
+az role assignment list --assignee "$ME" --scope "$SCOPE" --include-inherited --query "[].roleDefinitionName" -o tsv
+```
+
+If neither Storage Blob Data Reader nor Contributor is listed, ask the user whether to grant Reader to them on that storage account. On a yes:
+
+```bash
 az role assignment create --assignee-object-id "$ME" --assignee-principal-type User \
   --role "Storage Blob Data Reader" --scope "$SCOPE"
 ```
@@ -199,6 +225,8 @@ gcloud storage cp gs://<bucket>/<object> /tmp/<file>
 ```
 
 ### Live connection
+
+Ask first: name the storage credential and external location you'll create, and the two read-only roles you'll grant on the bucket. Wait for a yes.
 
 1. Create the storage credential. Databricks creates a Google service account for it; read `databricks_gcp_service_account.email` from the response:
 

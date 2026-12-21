@@ -9,8 +9,9 @@ import app as server  # noqa: E402
 client = TestClient(server.app)
 
 
-def test_page_escapes_the_signed_in_email():
-    r = client.get("/", headers={"x-forwarded-email": "</script><script>alert(1)</script>"})
+def test_page_escapes_its_config(monkeypatch):
+    monkeypatch.setenv("PROMPT_URL", "https://example.com/</script><script>alert(1)</script>")
+    r = client.get("/")
     assert r.status_code == 200
     cfg = r.text.split("window.CFG = ", 1)[1].split(";</script>", 1)[0]
     assert "</script>" not in cfg
@@ -42,12 +43,12 @@ def test_feedback_rejects_bad_input():
 
 
 def test_feedback_log_drops_personal_answers(capsys):
-    answers = {"org": "me@example.com", "invite": "a@example.com", "agent": "Claude"}
+    answers = {"path": "gs://me-at-example/data/", "workspace": "https://example.cloud.databricks.com", "source": "gcs"}
     r = client.post("/api/feedback", json={"text": "stopped at step 4", "answers": answers})
     assert r.json() == {"ok": True}
     logged = capsys.readouterr().out
-    assert "me@example.com" not in logged and "a@example.com" not in logged
-    assert "Claude" in logged
+    assert "me-at-example" not in logged and "example.cloud" not in logged
+    assert "gcs" in logged
 
 
 def test_inline_prompt_url(monkeypatch):

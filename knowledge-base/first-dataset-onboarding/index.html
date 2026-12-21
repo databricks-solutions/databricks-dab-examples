@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Genie · Get started</title>
+<title>Get started · First dataset</title>
 <style>
 :root {
   --ink: #111;
@@ -71,6 +71,7 @@ h1 { font-size: 20px; font-weight: 500; margin: 3px 0 0; letter-spacing: -0.005e
   justify-content: center; cursor: pointer; transition: background 0.15s ease;
 }
 .copy:hover { background: #000; }
+.copy:disabled { background: #9a9a9a; cursor: default; }
 textarea {
   width: 100%; min-height: 96px; margin-top: 14px; border: 1px solid var(--line); border-radius: 6px;
   padding: 12px; font: inherit; font-size: 16px; resize: vertical; background: #fff;
@@ -111,7 +112,7 @@ a.row { display: block; color: inherit; text-decoration: none; }
 (function () {
   "use strict";
   var CFG = window.CFG || {};
-  var KEY = "genie_onboarding_v1";
+  var KEY = "first_dataset_onboarding_v2";
   var params = new URLSearchParams(location.search);
   if (params.get("reset")) localStorage.removeItem(KEY);
 
@@ -129,9 +130,9 @@ a.row { display: block; color: inherit; text-decoration: none; }
   var PROMPT_URL = CFG.promptUrl || (location.origin + "/prompt.md");
   var PUBLIC_PROMPT = !!CFG.promptUrl;
 
-  // Stand-in for the Genie logo. Swap this SVG for the official asset.
+  // Stand-in logo. Swap this SVG for your own.
   var LOGO =
-    '<svg class="logo" viewBox="0 0 32 32" aria-label="Genie">' +
+    '<svg class="logo" viewBox="0 0 32 32" aria-label="First dataset">' +
     '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
     '<stop offset="0" stop-color="#FF5C8A"/><stop offset=".5" stop-color="#A24BFF"/><stop offset="1" stop-color="#4C6FFF"/>' +
     "</linearGradient></defs>" +
@@ -145,7 +146,6 @@ a.row { display: block; color: inherit; text-decoration: none; }
     '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">' +
     '<path d="M4 12.5l5 5L20 6.5"/></svg>';
 
-  var AGENTS = ["Genie Code", "Claude", "ChatGPT", "Codex", "Cursor", "GitHub Copilot", "Antigravity", "Devin", "Jules"];
   var SOURCES = [
     { v: "s3", t: "Amazon S3", s: "A bucket in your AWS account" },
     { v: "adls", t: "Azure Data Lake Storage" },
@@ -162,7 +162,7 @@ a.row { display: block; color: inherit; text-decoration: none; }
     { v: "lakebase", t: "Serve it to Postgres", s: "Sync to Lakebase for fast app reads", p: "sync it to Lakebase" }
   ];
 
-  function fresh() { return { a: { goals: [] }, h: ["org"] }; }
+  function fresh() { return { a: { goals: [] }, h: ["workspace"] }; }
   function load() {
     try { var s = JSON.parse(localStorage.getItem(KEY)); return s && s.h && s.h.length ? s : fresh(); }
     catch (e) { return fresh(); }
@@ -178,45 +178,6 @@ a.row { display: block; color: inherit; text-decoration: none; }
   function chosenWorkspace() { return S.a.workspace || workspace; }
 
   var STEPS = {
-    org: {
-      q: "What should we name your organization?",
-      rows: function () { return [{ t: CFG.email, s: "Your current organization name", v: CFG.email }, { input: "Or type a different name" }]; },
-      pick: function (v) { S.a.org = v; return "use"; },
-      label: function () { return S.a.org; }
-    },
-    use: {
-      q: "Is this for work or for you?",
-      rows: function () { return ["Work", "Personal", "School"].map(function (x) { return { t: x, v: x }; }); },
-      pick: function (v) { S.a.use = v; return "invite"; },
-      label: function () { return S.a.use; }
-    },
-    invite: {
-      q: "Want to invite your team?",
-      desc: function () { return "Add their emails, separated by commas. They'll get an invite to join " + esc(S.a.org) + "."; },
-      rows: function () { return [{ input: "name@company.com, name@company.com" }]; },
-      links: [{ t: "Not now", v: "" }],
-      pick: function (v) { S.a.invite = v; return "agent"; },
-      label: function () {
-        var n = (S.a.invite || "").split(",").filter(function (x) { return x.trim(); }).length;
-        return n ? "Invited " + n : "Not now";
-      }
-    },
-    agent: {
-      q: "What are you building with?",
-      rows: function () { return AGENTS.map(function (x) { return { t: x, v: x }; }); },
-      scroll: true,
-      footer: [{ t: "I'm not using an agent", v: "none" }],
-      pick: function (v) { S.a.agent = v; return v === "Claude" ? "claude" : "workspace"; },
-      label: function () { return S.a.agent === "none" ? "I'm not using an agent" : S.a.agent; }
-    },
-    claude: {
-      q: "Which Claude?",
-      rows: function () {
-        return ["Claude Code in my terminal or IDE", "Claude Desktop", "Claude on the web"].map(function (x) { return { t: x, v: x }; });
-      },
-      pick: function (v) { S.a.claude = v; return "workspace"; },
-      label: function () { return S.a.claude; }
-    },
     workspace: {
       q: "Which Databricks workspace should we use?",
       desc: function () { return "Your first table will live here. When you're signed in, it's the address in your browser, like https://dbc-1234abcd-5678.cloud.databricks.com."; },
@@ -295,14 +256,23 @@ a.row { display: block; color: inherit; text-decoration: none; }
   function shownPrompt() { return "Set up Databricks for my data by following\n" + PROMPT_URL + "\n\n" + promptBody(); }
   var promptMd = null;
   function clipboardPrompt() {
-    if (PUBLIC_PROMPT || !promptMd) return shownPrompt();
+    if (PUBLIC_PROMPT) return shownPrompt();
     return "Set up Databricks for my data by following the instructions below.\n\n" + promptBody() + "\n\n---\n\n" + promptMd;
   }
   function sqlSnippet() {
     var ds = S.a.dataset || "my_first_dataset";
-    if (S.a.source === "samples") return "CREATE TABLE workspace.default." + ds + " AS\nSELECT * FROM samples.nyctaxi.trips;";
-    var path = S.a.path || "/Volumes/workspace/default/first_data/";
-    return "CREATE TABLE workspace.default." + ds + " AS\nSELECT * FROM read_files('" + path + "',\n                         format => 'csv', header => true, inferSchema => true);";
+    var head = "-- Replace <catalog> with your workspace's default catalog. Catalog Explorer shows it.\n";
+    if (S.a.source === "samples") return head + "CREATE TABLE <catalog>.default." + ds + " AS\nSELECT * FROM samples.nyctaxi.trips;";
+    var file = (S.a.path || "").split("/").filter(Boolean).pop() || "<file>";
+    if (!/\.[a-z0-9]+$/i.test(file)) file = "<file>";
+    var fmt = /\.json$/i.test(file) ? "json" : /\.parquet$/i.test(file) ? "parquet" : "csv";
+    var vol = "/Volumes/<catalog>/default/first_data/" + file;
+    return head +
+      "-- Copy the file into a volume first. Reading a cloud path directly needs an external location.\n" +
+      "--   databricks volumes create <catalog> default first_data MANAGED\n" +
+      "--   databricks fs cp <local copy of the file> dbfs:" + vol + "\n" +
+      "CREATE TABLE <catalog>.default." + ds + " AS\nSELECT * FROM read_files('" + vol.replace(/'/g, "''") + "',\n" +
+      "                         format => '" + fmt + "'" + (fmt === "csv" ? ", header => true, inferSchema => true" : "") + ");";
   }
 
   var app = document.getElementById("app");
@@ -464,7 +434,7 @@ a.row { display: block; color: inherit; text-decoration: none; }
 
   function readyHtml() {
     var ds = S.a.dataset || "my_first_dataset";
-    var catalogUrl = chosenWorkspace() ? chosenWorkspace() + "/explore/data/workspace/default/" + encodeURIComponent(ds) : "#";
+    var catalogUrl = chosenWorkspace() ? chosenWorkspace() + "/explore/data" : "#";
     return '<div class="q">' + LOGO + '<div class="qbody"><h1>Your dataset prompt is ready.</h1>' +
       '<p class="desc">Open your agent in any folder and paste this prompt. It sets your agent up for Databricks, ' +
       "then connects your data and creates your first table. No data yet? Paste it anyway.</p>" +
@@ -472,7 +442,7 @@ a.row { display: block; color: inherit; text-decoration: none; }
       '<button class="copy" id="copy"><span id="copylabel">Copy prompt</span>' + COPY_ICON + "</button></div>" +
       '<div class="card">' +
       '<a class="row hl" id="connected" href="' + esc(catalogUrl) + '" target="_blank" rel="noopener">' +
-      '<div class="t">My data is connected</div><div class="s">Open ' + esc(ds) + " in Catalog Explorer</div></a>" +
+      '<div class="t">My data is connected</div><div class="s">Find ' + esc(ds) + " in Catalog Explorer, in your default catalog or first_dataset</div></a>" +
       '<div class="row" id="failed"><div class="t">The prompt didn\'t work</div><div class="s">Tell us what happened</div>' +
       '<div id="fb" hidden><textarea id="fbtext" placeholder="What did your agent do, and where did it stop?"></textarea>' +
       '<button class="send" id="fbsend">Send</button></div></div>' +
@@ -484,8 +454,14 @@ a.row { display: block; color: inherit; text-decoration: none; }
 
   function bindReady() {
     items = [];
-    fetch("prompt.md").then(function (r) { return r.ok ? r.text() : null; }).then(function (t) { promptMd = t; }).catch(function () {});
     var copy = document.getElementById("copy");
+    if (!PUBLIC_PROMPT && !promptMd) {
+      copy.disabled = true;
+      fetch("prompt.md")
+        .then(function (r) { if (!r.ok) throw new Error(); return r.text(); })
+        .then(function (t) { promptMd = t; copy.disabled = false; })
+        .catch(function () { showErr("Couldn't load the instructions. Reload the page to try again."); });
+    }
     copy.onclick = function () {
       var text = clipboardPrompt();
       var done = function () {
@@ -511,11 +487,12 @@ a.row { display: block; color: inherit; text-decoration: none; }
       var text = document.getElementById("fbtext").value.trim();
       if (!text) return;
       fetch("api/feedback", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: text, answers: S.a }) })
-        .catch(function () {})
-        .then(function () {
+        .then(function (r) {
+          if (!r.ok) throw new Error(r.status === 413 ? "That's too long to send. Shorten it and try again." : "");
           failed.innerHTML = '<div class="t">Thanks. We\'ll look at what happened.</div>';
           failed.classList.add("reveal");
-        });
+        })
+        .catch(function (e) { showErr(e.message || "Couldn't send that. Your text is still here; try again."); });
     };
     document.getElementById("sql").onclick = function () {
       var box = document.getElementById("sqlbox");
