@@ -59,9 +59,36 @@ Follow the reference for the path's cloud. Each one signs in through the browser
 | `abfss://` | the **Azure Data Lake Storage** section below |
 | `gs://` | the **Google Cloud Storage** section below |
 
-## 4. Create the first table
+## 4. Connect the bucket live
 
-This path needs no IAM role and no external location, so it works as soon as the user can read the file.
+For Amazon S3 and Google Cloud Storage, the first table is an external table that reads the bucket directly, so new files show up without reloading. Follow the "Live connection" section for the path's cloud below. The steps are:
+
+- Ask the user first, naming the storage credential, the bucket, and the read-only access you'll grant.
+- Create the storage credential, then read the cloud identity Databricks returns for it. Never guess that identity.
+- Grant that identity read access on the bucket.
+- Check the credential against the path. Cloud permission changes take up to a minute to apply, so retry every 15 seconds for two minutes. Use this check, not a cloud policy simulator, to decide whether access works.
+- Create the external location on the bucket, read-only.
+- Learn the file's real columns from the bucket, then create the table on the folder and run a real aggregate as the first query. Run each statement through the Statements API (see **Run SQL** below):
+
+  ```sql
+  DESCRIBE QUERY SELECT * FROM read_files('<folder-path>/', format => 'csv', header => true, inferSchema => true)
+  ```
+
+  ```sql
+  CREATE TABLE <catalog>.default.<table> (<columns, in the file's order>)
+  USING CSV OPTIONS (header 'true')
+  LOCATION '<folder-path>/'
+  ```
+
+  For JSON or Parquet, use `USING JSON` or `USING PARQUET` and drop the header option.
+
+If the user says no, the check still fails after two minutes, or the cloud blocks the grant, tell the user why in plain words and use step 5 instead. Say clearly that the table will be a copy that doesn't pick up new files.
+
+For Azure Data Lake Storage, the live connection isn't covered by this skill yet. Use step 5.
+
+## 5. Copy the file into a volume
+
+This path needs no IAM role and no external location, so it works as soon as the user can read the file. The table is a copy and doesn't pick up new files.
 
 1. Copy the file to a local temporary path with the cloud CLI (see the reference).
 2. Stage it in a volume:
@@ -71,7 +98,7 @@ This path needs no IAM role and no external location, so it works as soon as the
    databricks fs cp --profile first-dataset /tmp/<file> "dbfs:/Volumes/<catalog>/default/first_data/<file>"
    ```
 
-3. Preview the file to learn its real columns, then create the table and run a real aggregate as the first query. Run each statement through the Statements API (see **Run SQL** below):
+3. Preview the file to learn its real columns, then create the table and run a real aggregate as the first query:
 
    ```sql
    SELECT * FROM read_files('/Volumes/<catalog>/default/first_data/<file>',
@@ -90,15 +117,15 @@ Delta tables (folders with `_delta_log/`) aren't covered by this skill yet.
 
 ## A local file or sample data
 
-- **A file on the user's computer.** Skip step 3. Ask for the file's path if the message doesn't have it, create the volume as in step 4, and copy the file straight in:
+- **A file on the user's computer.** Skip step 3. Ask for the file's path if the message doesn't have it, create the volume as in step 5, and copy the file straight in:
 
   ```bash
   databricks fs cp --profile first-dataset <local-file> "dbfs:/Volumes/<catalog>/default/first_data/<file>"
   ```
 
-  Then preview it and create the table as in step 4.
+  Then preview it and create the table as in step 5.
 
-- **Sample data, or no data yet.** Skip steps 3 and 4 and build the table from the samples catalog:
+- **Sample data, or no data yet.** Skip steps 3 to 5 and build the table from the samples catalog:
 
   ```sql
   CREATE TABLE <catalog>.default.<table> AS SELECT * FROM samples.nyctaxi.trips
@@ -106,25 +133,9 @@ Delta tables (folders with `_delta_log/`) aren't covered by this skill yet.
 
   For the first query, use an aggregate such as trips and average fare by pickup ZIP code.
 
-## 5. Connect the bucket live (optional, Google Cloud Storage only)
-
-Do this when the user wants new files to appear without reloading. This skill covers the live connection for Google Cloud Storage only, in the "Live connection" section of the **Google Cloud Storage** section below. For Amazon S3 and Azure Data Lake Storage, stop after step 4. The steps are:
-
-- Ask the user first, naming the credential, the bucket or container, and the read-only access you'll grant.
-- Create the storage credential, then read the cloud identity Databricks returns for it. Never guess that identity.
-- Grant the identity read access on the bucket or container.
-- Create the external location. If it fails with an access error right after the grant, wait 30 to 60 seconds and try again. Cloud permission changes take that long to apply.
-- Create the table on the cloud path. For CSV, list the columns from the step 4 preview:
-
-  ```sql
-  CREATE TABLE <catalog>.default.<table>_live (<columns>)
-  USING CSV OPTIONS (header 'true')
-  LOCATION '<folder-path>/'
-  ```
-
 ## 6. Report
 
-Show the first query's result as a table, and tell the user where the table is: **Catalog → `<catalog>` → `default` → `<table>`**. Then offer the follow-up goals from their message.
+Show the first query's result as a table, say whether the table is live on the bucket or a copy, and tell the user where it is: **Catalog → `<catalog>` → `default` → `<table>`**. Then offer the follow-up goals from their message.
 
 ## Run SQL
 
@@ -145,12 +156,14 @@ databricks api post /api/2.0/sql/statements --profile first-dataset --json \
 
 ### Sign in
 
-`aws login` signs in through the browser with the user's AWS console session. It needs AWS CLI 2.32 or later; check with `aws --version` and upgrade if it's older.
+`aws login` signs in with the AWS console session in the user's browser. It needs AWS CLI 2.32 or later; check with `aws --version` and upgrade if it's older.
 
 ```bash
 aws login --profile first-dataset --region <bucket-region>
 aws sts get-caller-identity --profile first-dataset
 ```
+
+Run `aws login` in the foreground, with nothing piped after it. It opens the user's browser and waits until they finish, which can take a few minutes, so allow a long timeout. Don't run it in the background or restart it while it's waiting: a restart makes the earlier link stop working. It waits about 10 minutes. If it exits with "The pending authorization ... has expired", run it once more and tell the user to sign in in the new tab, since the old one won't work. If the page shows no account, ask the user to sign in to the AWS console in that browser, then run it again. Use `--remote` only if the user says their browser is on another computer.
 
 If the account signs in through IAM Identity Center, use `aws configure sso --profile first-dataset` instead. Take the start URL and SSO region from the account's AWS access portal; don't guess them.
 
@@ -163,7 +176,43 @@ aws s3 cp --profile first-dataset s3://<bucket>/<key> /tmp/<file>
 
 ### Live connection
 
-Not covered by this skill yet. Stop after creating the first table from the copied file.
+Ask first (see Rules), naming the IAM role you'll create, the bucket, and its read-only access. Take `<account>` from `aws sts get-caller-identity --profile first-dataset`, and pick a role name such as `databricks-<bucket>-read`.
+
+1. Create the storage credential. The role doesn't exist yet, so skip validation. Read `external_id` and `unity_catalog_iam_arn` from the response:
+
+   ```bash
+   databricks storage-credentials create --profile first-dataset --json \
+     '{"name":"<cred>","aws_iam_role":{"role_arn":"arn:aws:iam::<account>:role/<role>"},"read_only":true,"skip_validation":true}'
+   ```
+
+2. Create the role. Its trust lets Databricks assume it with that external ID, and lets the role assume itself, which Unity Catalog requires. Its policy reads the bucket:
+
+   ```bash
+   aws iam create-role --profile first-dataset --role-name <role> --assume-role-policy-document '{"Version":"2012-10-17","Statement":[
+     {"Effect":"Allow","Principal":{"AWS":"<unity_catalog_iam_arn>"},"Action":"sts:AssumeRole","Condition":{"StringEquals":{"sts:ExternalId":"<external_id>"}}},
+     {"Effect":"Allow","Principal":{"AWS":"arn:aws:iam::<account>:root"},"Action":"sts:AssumeRole","Condition":{"ArnEquals":{"aws:PrincipalArn":"arn:aws:iam::<account>:role/<role>"}}}]}'
+   aws iam put-role-policy --profile first-dataset --role-name <role> --policy-name s3-read --policy-document '{"Version":"2012-10-17","Statement":[
+     {"Effect":"Allow","Action":["s3:GetObject","s3:GetObjectVersion","s3:ListBucket","s3:GetBucketLocation"],"Resource":["arn:aws:s3:::<bucket>","arn:aws:s3:::<bucket>/*"]},
+     {"Effect":"Allow","Action":"sts:AssumeRole","Resource":"arn:aws:iam::<account>:role/<role>"}]}'
+   ```
+
+   If the bucket is encrypted with a KMS key, also allow `kms:Decrypt` on that key.
+
+3. Check the credential, retrying as in step 4:
+
+   ```bash
+   databricks storage-credentials validate --profile first-dataset --json \
+     '{"storage_credential_name":"<cred>","url":"s3://<bucket>/<prefix>/","read_only":true}'
+   ```
+
+   If it still reports that the direct `STS:AssumeRole` check failed, the AWS organization doesn't let outside accounts assume roles in this account. Tell the user their AWS administrator controls that, and use step 5.
+
+4. Create the external location:
+
+   ```bash
+   databricks external-locations create --profile first-dataset --json \
+     '{"name":"<location>","url":"s3://<bucket>/","credential_name":"<cred>","read_only":true}'
+   ```
 
 ## Cloud: Azure Data Lake Storage
 
@@ -204,7 +253,7 @@ While the role is taking effect, `--auth-mode key` works if the user can list th
 
 ### Live connection
 
-Not covered by this skill yet. Stop after creating the first table from the copied file.
+Not covered by this skill yet. Use step 5.
 
 ## Cloud: Google Cloud Storage
 

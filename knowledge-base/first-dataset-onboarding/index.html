@@ -251,7 +251,7 @@ a.row { display: block; color: inherit; text-decoration: none; }
   }
   function promptBody() {
     var ws = chosenWorkspace() ? " to my workspace " + chosenWorkspace() : "";
-    return "Connect " + sourcePhrase() + ws + " and create my first dataset " + (S.a.dataset || "my_first_dataset") + goalsPhrase() + ". Use your own agent id.";
+    return "Connect " + sourcePhrase() + ws + " and create my first dataset " + (S.a.dataset || "my_first_dataset") + goalsPhrase() + ".";
   }
   function shownPrompt() { return "Set up Databricks for my data by following\n" + PROMPT_URL + "\n\n" + promptBody(); }
   var promptMd = null;

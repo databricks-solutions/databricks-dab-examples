@@ -24,7 +24,9 @@ Open in Databricks is a one-click deployment flow for bundles hosted in a public
 
 ### One-click: Open in Databricks
 
-An Open in Databricks button will be added here once this example is published.
+[![Open in Databricks](https://www.databricks.com/open-in-databricks.png)](https://login.databricks.com/signin?destination_url=%2Fopen%3Fp%3DeyJhY3Rpb24iOiJpbXBvcnRkYWIiLCJwYXlsb2FkIjp7ImdpdFVybCI6Imh0dHBzOi8vZ2l0aHViLmNvbS9kYXRhYnJpY2tzLXNvbHV0aW9ucy9kYXRhYnJpY2tzLWRhYi1leGFtcGxlcyIsInN1YmRpciI6Imtub3dsZWRnZS1iYXNlL2ZpcnN0LWRhdGFzZXQtb25ib2FyZGluZyJ9fQ%253D%253D&utm_source=github&utm_medium=readme&utm_campaign=databricks-dab-examples&utm_content=first-dataset-onboarding)
+
+It clones this folder into your workspace, deploys the bundle and starts the app. When the deploy finishes, open the app from **Compute → Apps**. In a brand-new trial, the first deploy can fail with "Workspace ... does not exist" while the workspace finishes setting up; click **Retry** after a minute.
 
 ### CLI
 
@@ -50,13 +52,15 @@ Copy prompt copies a short prompt that points at `prompt_url`. By default that's
 
 ## What the instructions cover
 
-Azure and Google Cloud were tested end to end by running the app, pasting its prompt into Claude Code, and querying the table the agent created. Amazon S3 was tested by running the same steps directly.
+For Amazon S3 and Google Cloud Storage, the first table is an external table that reads the bucket live, so new files show up without reloading. For Azure Data Lake Storage, the agent copies the file into a volume, and the table is a copy.
 
-| Cloud | Sign-in and reading files | First table | Live external location |
-|---|---|---|---|
-| Amazon S3 | Tested | Tested | Not covered yet |
-| Azure Data Lake Storage | Tested | Tested | Not covered yet |
-| Google Cloud Storage | Tested | Tested | Tested |
+| Cloud | First table | How it was tested |
+|---|---|---|
+| Amazon S3 | Live external table | A fresh Claude Code session given only the app's prompt created the IAM role, storage credential, external location and external table, and a file added later showed up in the next query. |
+| Google Cloud Storage | Live external table | The same steps, run directly against a test bucket. |
+| Azure Data Lake Storage | Copy in a volume | The app's prompt, pasted into Claude Code. A live connection isn't covered yet. |
+
+Some AWS accounts can't be connected live because their organization doesn't let outside accounts assume roles in them; AWS "New Project" sandbox accounts are one example. Databricks' credential check then reports that the direct `STS:AssumeRole` check failed. The agent says so and copies the file into a volume instead.
 
 ## Notes
 
