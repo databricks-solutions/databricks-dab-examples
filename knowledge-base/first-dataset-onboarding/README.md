@@ -24,7 +24,9 @@ Open in Databricks is a one-click deployment flow for bundles hosted in a public
 
 ### One-click: Open in Databricks
 
-An Open in Databricks button will be added here once this example is published.
+[![Open in Databricks](https://www.databricks.com/open-in-databricks.png)](https://login.databricks.com/signin?destination_url=%2Fopen%3Fp%3DeyJhY3Rpb24iOiJpbXBvcnRkYWIiLCJwYXlsb2FkIjp7ImdpdFVybCI6Imh0dHBzOi8vZ2l0aHViLmNvbS9kYXRhYnJpY2tzLXNvbHV0aW9ucy9kYXRhYnJpY2tzLWRhYi1leGFtcGxlcyIsInN1YmRpciI6Imtub3dsZWRnZS1iYXNlL2ZpcnN0LWRhdGFzZXQtb25ib2FyZGluZyJ9fQ%253D%253D&utm_source=github&utm_medium=readme&utm_campaign=databricks-dab-examples&utm_content=first-dataset-onboarding)
+
+It clones this folder into your workspace, deploys the bundle and starts the app. When the deploy finishes, open the app from **Compute → Apps**. In a brand-new trial, the first deploy can fail with "Workspace ... does not exist" while the workspace finishes setting up; click **Retry** after a minute.
 
 ### CLI
 
