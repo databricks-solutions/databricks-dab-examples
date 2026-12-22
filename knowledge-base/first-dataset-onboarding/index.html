@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Get started · First dataset</title>
+<style>
+:root {
+  --ink: #111;
+  --muted: #555;
+  --sub: #6b6b6b;
+  --line: #dcdcdc;
+  --chip: #f4f4f5;
+  --hl: rgba(124, 92, 255, 0.16);
+  --hl-end: rgba(124, 92, 255, 0);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(1100px 700px at -10% -10%, rgba(255, 92, 138, 0.07), transparent 60%),
+    radial-gradient(1000px 800px at 110% 110%, rgba(124, 92, 255, 0.08), transparent 60%),
+    #fff;
+  background-attachment: fixed;
+}
+.wrap { max-width: 720px; margin: 0 auto; padding: 72px 24px 96px; }
+.top { min-height: 40px; }
+.back {
+  color: #666; font: inherit; font-size: 17px; cursor: pointer; background: none; border: 0;
+  display: inline-flex; gap: 10px; align-items: center; padding: 6px 0;
+}
+.back:hover { color: #111; }
+.chiprow { display: flex; justify-content: flex-end; margin: 12px 0 40px; min-height: 52px; }
+.chip { background: var(--chip); color: #9a9a9a; font-size: 17px; padding: 13px 30px; border-radius: 6px; }
+.q { display: flex; gap: 18px; align-items: flex-start; }
+.logo { flex: 0 0 30px; height: 30px; }
+.qbody { flex: 1; min-width: 0; }
+h1 { font-size: 20px; font-weight: 500; margin: 3px 0 0; letter-spacing: -0.005em; }
+.desc { color: var(--muted); font-size: 17px; line-height: 1.65; margin: 18px 0 0; }
+.card {
+  border: 1px solid var(--line); border-radius: 6px; padding: 8px; margin-top: 26px;
+  background: rgba(255, 255, 255, 0.75);
+}
+.row { border-radius: 4px; padding: 18px 28px; cursor: pointer; transition: background 0.12s ease; }
+.row .t { font-size: 18px; }
+.row .s { font-size: 15px; color: var(--sub); margin-top: 6px; }
+.row.hl { background: linear-gradient(90deg, var(--hl), var(--hl-end)); }
+.row input {
+  border: 0; outline: 0; background: transparent; font: inherit; font-size: 18px;
+  width: 100%; color: var(--ink); padding: 0;
+}
+.row input::placeholder { color: #777; }
+.divider { height: 1px; background: #e6e6e6; margin: 8px -8px; }
+.scroll { max-height: 520px; overflow: auto; }
+.check { display: flex; gap: 18px; align-items: flex-start; }
+.check .b { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #888; font-size: 17px; white-space: pre; margin-top: 2px; }
+.check.on .b { color: #111; }
+.links { margin-top: 28px; display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
+.link { color: #444; font: inherit; font-size: 17px; cursor: pointer; background: none; border: 0; padding: 0; text-align: left; }
+.link:hover { color: #111; }
+.pbox { background: #f2f2f2; border-radius: 6px; padding: 32px; margin-top: 28px; }
+.pbox pre {
+  margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 17px;
+  line-height: 1.75; white-space: pre-wrap; word-break: break-word; color: #111;
+}
+.copy {
+  margin-top: 26px; width: 100%; height: 58px; border: 0; border-radius: 6px; background: #111; color: #fff;
+  font: inherit; font-size: 18px; font-weight: 600; display: flex; gap: 12px; align-items: center;
+  justify-content: center; cursor: pointer; transition: background 0.15s ease;
+}
+.copy:hover { background: #000; }
+.copy:disabled { background: #9a9a9a; cursor: default; }
+textarea {
+  width: 100%; min-height: 96px; margin-top: 14px; border: 1px solid var(--line); border-radius: 6px;
+  padding: 12px; font: inherit; font-size: 16px; resize: vertical; background: #fff;
+}
+.send { margin-top: 10px; background: #111; color: #fff; border: 0; border-radius: 6px; padding: 10px 20px; font: inherit; cursor: pointer; }
+.code {
+  margin-top: 16px; background: #f2f2f2; border-radius: 6px; padding: 20px; width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; line-height: 1.6; white-space: pre-wrap;
+}
+.note { color: #666; font-size: 16px; }
+.err { color: #b42318; font-size: 15px; margin: 12px 0 0; }
+a.row { display: block; color: inherit; text-decoration: none; }
+
+.in-fwd { animation: inFwd 0.25s ease-out both; }
+.in-back { animation: inBack 0.25s ease-out both; }
+.out-fwd { animation: outFwd 0.15s ease-in both; }
+.out-back { animation: outBack 0.15s ease-in both; }
+.chip.in { animation: fade 0.25s ease-out 0.1s both; }
+.reveal { animation: inFwd 0.2s ease-out both; }
+@keyframes inFwd { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes inBack { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+@keyframes outFwd { to { opacity: 0; transform: translateY(-8px); } }
+@keyframes outBack { to { opacity: 0; transform: translateY(8px); } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  @keyframes inFwd { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes inBack { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes outFwd { to { opacity: 0; } }
+  @keyframes outBack { to { opacity: 0; } }
+  .row { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>window.CFG = __CFG__;</script>
+<script>
+(function () {
+  "use strict";
+  var CFG = window.CFG || {};
+  var KEY = "first_dataset_onboarding_v2";
+  var params = new URLSearchParams(location.search);
+  if (params.get("reset")) localStorage.removeItem(KEY);
+
+  var DBX_HOST = /(^|\.)(databricks\.com|azuredatabricks\.net|databricks\.us|databricks\.azure\.cn|databricks\.azure\.us)$/i;
+  function normWs(x) {
+    x = String(x || "").trim();
+    if (!x) return "";
+    if (!/^https?:\/\//i.test(x)) x = "https://" + x;
+    try {
+      var u = new URL(x);
+      return u.protocol === "https:" && DBX_HOST.test(u.hostname) ? u.origin : "";
+    } catch (e) { return ""; }
+  }
+  var workspace = normWs(params.get("workspace")) || normWs(CFG.workspace);
+  var PROMPT_URL = CFG.promptUrl || (location.origin + "/prompt.md");
+  var PUBLIC_PROMPT = !!CFG.promptUrl;
+
+  // Stand-in logo. Swap this SVG for your own.
+  var LOGO =
+    '<svg class="logo" viewBox="0 0 32 32" aria-label="First dataset">' +
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0" stop-color="#FF5C8A"/><stop offset=".5" stop-color="#A24BFF"/><stop offset="1" stop-color="#4C6FFF"/>' +
+    "</linearGradient></defs>" +
+    '<path fill="url(#g)" d="M14 3c.8 6.6 3.9 9.9 10.8 10.8C17.9 14.7 14.8 18 14 24.6 13.2 18 10.1 14.7 3.2 13.8 10.1 12.9 13.2 9.6 14 3z"/>' +
+    '<path fill="url(#g)" d="M24.5 19c.4 3 1.8 4.5 5 5-3.2.5-4.6 2-5 5-.4-3-1.8-4.5-5-5 3.2-.5 4.6-2 5-5z"/>' +
+    "</svg>";
+  var COPY_ICON =
+    '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+    '<rect x="8" y="8" width="13" height="13" rx="1.5"/><path d="M4 16V4.5C4 3.7 4.7 3 5.5 3H16"/></svg>';
+  var CHECK_ICON =
+    '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">' +
+    '<path d="M4 12.5l5 5L20 6.5"/></svg>';
+
+  var SOURCES = [
+    { v: "s3", t: "Amazon S3", s: "A bucket in your AWS account" },
+    { v: "adls", t: "Azure Data Lake Storage" },
+    { v: "gcs", t: "Google Cloud Storage" },
+    { v: "local", t: "A file on my computer", s: "CSV, JSON, or Parquet" }
+  ];
+  var SOURCE_NAMES = { s3: "Amazon S3", adls: "Azure Data Lake Storage", gcs: "Google Cloud Storage", local: "A file on my computer", samples: "Sample data" };
+  var PATH_HINTS = { s3: "s3://bucket/folder/", adls: "abfss://container@account.dfs.core.windows.net/folder/", gcs: "gs://bucket/folder/" };
+  var GOALS = [
+    { v: "genie", t: "Ask questions with Genie", s: "Chat with your data in plain English", p: "set up a Genie space on it" },
+    { v: "dashboard", t: "Build a dashboard", s: "Charts that stay current as your data changes", p: "build a dashboard on it" },
+    { v: "ai", t: "Run AI functions", s: "Classify, extract, and summarize with SQL", p: "show me an AI function on it" },
+    { v: "app", t: "Build an app", s: "Ship a data app on Databricks Apps", p: "scaffold a Databricks App on it" },
+    { v: "lakebase", t: "Serve it to Postgres", s: "Sync to Lakebase for fast app reads", p: "sync it to Lakebase" }
+  ];
+
+  function fresh() { return { a: { goals: [] }, h: ["workspace"] }; }
+  function load() {
+    try { var s = JSON.parse(localStorage.getItem(KEY)); return s && s.h && s.h.length ? s : fresh(); }
+    catch (e) { return fresh(); }
+  }
+  var S = load();
+  function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+  function esc(x) {
+    return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function ident(x) { return x.trim().toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, ""); }
+  function chosenWorkspace() { return S.a.workspace || workspace; }
+
+  var STEPS = {
+    workspace: {
+      q: "Which Databricks workspace should we use?",
+      desc: function () { return "Your first table will live here. When you're signed in, it's the address in your browser, like https://dbc-1234abcd-5678.cloud.databricks.com."; },
+      rows: function () {
+        var rows = [];
+        if (workspace) rows.push({ t: workspace.replace(/^https?:\/\//, ""), s: "This workspace", v: workspace });
+        rows.push({ input: "Or paste a different workspace URL", url: true });
+        return rows;
+      },
+      pick: function (v) { S.a.workspace = v; return "dataset"; },
+      label: function () { return (S.a.workspace || "").replace(/^https?:\/\//, ""); }
+    },
+    dataset: {
+      q: "What should we call your first dataset?",
+      desc: function () { return "A dataset becomes a table in Unity Catalog. You can query it with SQL, chart it in a dashboard, and ask Genie about it."; },
+      rows: function () { return [{ t: "my_first_dataset", s: "You can rename it anytime.", v: "my_first_dataset" }, { input: "Or type a different name", ident: true }]; },
+      links: [{ t: "I don't have data yet", v: "__nodata" }],
+      pick: function (v) {
+        if (v === "__nodata") {
+          S.a.dataset = S.a.dataset || "my_first_dataset"; S.a.source = "samples"; S.a.path = ""; S.a.nodata = true;
+          return "goals";
+        }
+        S.a.dataset = v; S.a.nodata = false;
+        return "where";
+      },
+      label: function () { return S.a.nodata ? "I don't have data yet" : S.a.dataset; }
+    },
+    where: {
+      q: "Where does your data live?",
+      rows: function () { return SOURCES; },
+      footer: [{ t: "Use sample data", v: "samples" }],
+      pick: function (v) { S.a.source = v; S.a.path = ""; return PATH_HINTS[v] ? "path" : "goals"; },
+      label: function () { return SOURCE_NAMES[S.a.source]; }
+    },
+    path: {
+      q: "What's the path?",
+      desc: function () { return "The bucket or folder your agent should connect. One file or a whole folder both work."; },
+      rows: function () { return [{ input: PATH_HINTS[S.a.source] || "s3://bucket/folder/" }]; },
+      links: [{ t: "I'll tell my agent", v: "" }],
+      pick: function (v) { S.a.path = v; return "goals"; },
+      label: function () { return S.a.path || "I'll tell my agent"; }
+    },
+    goals: {
+      q: "Last one: what do you want to do with it?",
+      desc: function () { return "Your first table is included. Pick any others to add."; },
+      checks: true,
+      pick: function () { return "ready"; },
+      label: function () {
+        var picked = GOALS.filter(function (g) { return S.a.goals.indexOf(g.v) >= 0; });
+        return picked.length ? picked.map(function (g) { return g.t; }).join(", ") : "Just the table for now";
+      }
+    },
+    ready: { final: true }
+  };
+
+  function sourcePhrase() {
+    if (S.a.path) return "my data at " + S.a.path;
+    return {
+      s3: "my data in Amazon S3",
+      adls: "my data in Azure Data Lake Storage",
+      gcs: "my data in Google Cloud Storage",
+      local: "a file from my computer",
+      samples: "the samples catalog"
+    }[S.a.source] || "my data";
+  }
+  function goalsPhrase() {
+    var p = GOALS.filter(function (g) { return S.a.goals.indexOf(g.v) >= 0; }).map(function (g) { return g.p; });
+    if (!p.length) return "";
+    if (p.length === 1) return ", then " + p[0];
+    return ", then " + p.slice(0, -1).join(", ") + " and " + p[p.length - 1];
+  }
+  function promptBody() {
+    var ws = chosenWorkspace() ? " to my workspace " + chosenWorkspace() : "";
+    return "Connect " + sourcePhrase() + ws + " and create my first dataset " + (S.a.dataset || "my_first_dataset") + goalsPhrase() + ". Use your own agent id.";
+  }
+  function shownPrompt() { return "Set up Databricks for my data by following\n" + PROMPT_URL + "\n\n" + promptBody(); }
+  var promptMd = null;
+  function clipboardPrompt() {
+    if (PUBLIC_PROMPT) return shownPrompt();
+    return "Set up Databricks for my data by following the instructions below.\n\n" + promptBody() + "\n\n---\n\n" + promptMd;
+  }
+  function sqlSnippet() {
+    var ds = S.a.dataset || "my_first_dataset";
+    var head = "-- Replace <catalog> with your workspace's default catalog. Catalog Explorer shows it.\n";
+    if (S.a.source === "samples") return head + "CREATE TABLE <catalog>.default." + ds + " AS\nSELECT * FROM samples.nyctaxi.trips;";
+    var file = (S.a.path || "").split("/").filter(Boolean).pop() || "<file>";
+    if (!/\.[a-z0-9]+$/i.test(file)) file = "<file>";
+    var fmt = /\.json$/i.test(file) ? "json" : /\.parquet$/i.test(file) ? "parquet" : "csv";
+    var vol = "/Volumes/<catalog>/default/first_data/" + file;
+    return head +
+      "-- Copy the file into a volume first. Reading a cloud path directly needs an external location.\n" +
+      "--   databricks volumes create <catalog> default first_data MANAGED\n" +
+      "--   databricks fs cp <local copy of the file> dbfs:" + vol + "\n" +
+      "CREATE TABLE <catalog>.default." + ds + " AS\nSELECT * FROM read_files('" + vol.replace(/'/g, "''") + "',\n" +
+      "                         format => '" + fmt + "'" + (fmt === "csv" ? ", header => true, inferSchema => true" : "") + ");";
+  }
+
+  var app = document.getElementById("app");
+  var items = [];
+  var hl = 0;
+  var busy = false;
+
+  function current() { return S.h[S.h.length - 1]; }
+
+  function go(next) {
+    if (busy) return;
+    S.h.push(next); save(); transition("fwd");
+  }
+  function back() {
+    if (busy || S.h.length < 2) return;
+    S.h.pop(); save(); transition("back");
+  }
+  function transition(dir) {
+    var step = app.querySelector(".step");
+    if (!step) { render(dir); return; }
+    busy = true;
+    step.classList.remove("in-fwd", "in-back");
+    step.classList.add("out-" + dir);
+    setTimeout(function () { busy = false; render(dir); }, 150);
+  }
+
+  function choose(v) {
+    var next = STEPS[current()].pick(v);
+    go(next);
+  }
+
+  function setHl(i) {
+    hl = i;
+    items.forEach(function (el, j) { el.classList.toggle("hl", j === i); });
+    var el = items[i];
+    if (!el) return;
+    var input = el.querySelector("input");
+    if (input) input.focus();
+    else if (document.activeElement && document.activeElement.tagName === "INPUT") document.activeElement.blur();
+    if (el.scrollIntoView) el.scrollIntoView({ block: "nearest" });
+  }
+
+  function rowHtml(r, i) {
+    if (r.input) {
+      return '<div class="row" data-i="' + i + '" data-input="1"' + (r.ident ? ' data-ident="1"' : "") + (r.url ? ' data-url="1"' : "") + '>' +
+        '<input type="text" placeholder="' + esc(r.input) + '" autocomplete="off" spellcheck="false"></div>';
+    }
+    return '<div class="row" data-i="' + i + '" data-v="' + esc(r.v) + '"><div class="t">' + esc(r.t) + "</div>" +
+      (r.s ? '<div class="s">' + esc(r.s) + "</div>" : "") + "</div>";
+  }
+
+  function render(dir) {
+    var id = current();
+    var def = STEPS[id];
+    var prev = S.h.length > 1 ? STEPS[S.h[S.h.length - 2]] : null;
+    var chip = prev ? prev.label() : "";
+    var html = '<div class="top">' + (S.h.length > 1 ? '<button class="back" id="back">&lsaquo;&nbsp; Back</button>' : "") + "</div>";
+    html += '<div class="chiprow">' + (chip ? '<div class="chip in">' + esc(chip) + "</div>" : "") + "</div>";
+    html += '<div class="step in-' + (dir || "fwd") + '">';
+    if (def.final) html += readyHtml();
+    else html += stepHtml(def);
+    html += "</div>";
+    app.innerHTML = html;
+    var b = document.getElementById("back");
+    if (b) b.onclick = back;
+    if (def.final) bindReady(); else bindStep(def);
+  }
+
+  function stepHtml(def) {
+    var h = '<div class="q">' + LOGO + '<div class="qbody"><h1>' + esc(def.q) + "</h1>";
+    if (def.desc) h += '<p class="desc">' + def.desc() + "</p>";
+    h += '<div class="card">';
+    if (def.checks) {
+      GOALS.forEach(function (g, i) {
+        var on = S.a.goals.indexOf(g.v) >= 0;
+        h += '<div class="row check' + (on ? " on" : "") + '" data-i="' + i + '" data-goal="' + g.v + '">' +
+          '<span class="b">[' + (on ? "x" : " ") + ']</span><div><div class="t">' + esc(g.t) + '</div><div class="s">' + esc(g.s) + "</div></div></div>";
+      });
+      h += '<div class="divider"></div>';
+      h += '<div class="row" data-i="' + GOALS.length + '" data-continue="1"><div class="t">' +
+        (S.a.goals.length ? "Continue" : "Just the table for now") + "</div></div>";
+    } else {
+      var rows = def.rows();
+      h += def.scroll ? '<div class="scroll">' : "";
+      rows.forEach(function (r, i) { h += rowHtml(r, i); });
+      h += def.scroll ? "</div>" : "";
+      if (def.footer) {
+        h += '<div class="divider"></div>';
+        def.footer.forEach(function (r, j) { h += rowHtml(r, rows.length + j); });
+      }
+    }
+    h += "</div>";
+    if (def.links) {
+      h += '<div class="links">';
+      def.links.forEach(function (l, i) { h += '<button class="link" data-link="' + i + '">' + esc(l.t) + "</button>"; });
+      h += "</div>";
+    }
+    return h + "</div></div>";
+  }
+
+  function bindStep(def) {
+    items = Array.prototype.slice.call(app.querySelectorAll(".card .row"));
+    items.forEach(function (el, i) {
+      el.addEventListener("mouseenter", function () {
+        hl = i; items.forEach(function (x, j) { x.classList.toggle("hl", j === i); });
+      });
+      if (el.dataset.input) {
+        var input = el.querySelector("input");
+        input.addEventListener("focus", function () {
+          hl = i; items.forEach(function (x, j) { x.classList.toggle("hl", j === i); });
+        });
+        input.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") {
+            e.preventDefault(); e.stopPropagation();
+            var v = input.value.trim();
+            if (el.dataset.ident) v = ident(v);
+            if (el.dataset.url) {
+              var raw = v; v = normWs(v);
+              if (raw && !v) { showErr("Enter your Databricks workspace URL, like https://dbc-1234abcd-5678.cloud.databricks.com."); return; }
+            }
+            if (v) choose(v);
+          }
+        });
+        el.addEventListener("click", function () { input.focus(); });
+      } else if (el.dataset.goal) {
+        el.addEventListener("click", function () { toggleGoal(el.dataset.goal, i); });
+      } else if (el.dataset.continue) {
+        el.addEventListener("click", function () { choose(""); });
+      } else {
+        el.addEventListener("click", function () { choose(el.dataset.v); });
+      }
+    });
+    Array.prototype.forEach.call(app.querySelectorAll("[data-link]"), function (b) {
+      b.addEventListener("click", function () { choose(def.links[+b.dataset.link].v); });
+    });
+    setHl(0);
+    if (items[0] && !items[0].dataset.input && document.activeElement) document.activeElement.blur();
+  }
+
+  function showErr(msg) {
+    var card = app.querySelector(".card");
+    if (!card) return;
+    var e = app.querySelector(".err");
+    if (!e) { e = document.createElement("p"); e.className = "err"; card.insertAdjacentElement("afterend", e); }
+    e.textContent = msg;
+  }
+
+  function toggleGoal(v, i) {
+    var k = S.a.goals.indexOf(v);
+    if (k >= 0) S.a.goals.splice(k, 1); else S.a.goals.push(v);
+    save();
+    var el = items[i];
+    var on = S.a.goals.indexOf(v) >= 0;
+    el.classList.toggle("on", on);
+    el.querySelector(".b").textContent = "[" + (on ? "x" : " ") + "]";
+    var cont = app.querySelector("[data-continue] .t");
+    if (cont) cont.textContent = S.a.goals.length ? "Continue" : "Just the table for now";
+  }
+
+  function readyHtml() {
+    var ds = S.a.dataset || "my_first_dataset";
+    var catalogUrl = chosenWorkspace() ? chosenWorkspace() + "/explore/data" : "#";
+    var question = "Describe the data in " + ds;
+    // Genie fills in ?prefill= without sending it, so the user decides whether to ask.
+    var genieUrl = chosenWorkspace() ? chosenWorkspace() + "/one?prefill=" + encodeURIComponent(question) : "#";
+    return '<div class="q">' + LOGO + '<div class="qbody"><h1>Your dataset prompt is ready.</h1>' +
+      '<p class="desc">Open your agent in any folder and paste this prompt. It sets your agent up for Databricks, ' +
+      "then connects your data and creates your first table. No data yet? Paste it anyway.</p>" +
+      '<div class="pbox"><pre id="ptext">' + esc(shownPrompt()) + "</pre>" +
+      '<button class="copy" id="copy"><span id="copylabel">Copy prompt</span>' + COPY_ICON + "</button></div>" +
+      '<div class="card">' +
+      '<a class="row hl" id="connected" href="' + esc(catalogUrl) + '" target="_blank" rel="noopener">' +
+      '<div class="t">My data is connected</div><div class="s">Find ' + esc(ds) + " in Catalog Explorer, in your default catalog or first_dataset</div></a>" +
+      '<a class="row" id="genie" href="' + esc(genieUrl) + '" target="_blank" rel="noopener">' +
+      '<div class="t">Ask Genie about it</div><div class="s">Opens Genie with \u201c' + esc(question) + "\u201d ready to send</div></a>" +
+      '<div class="row" id="failed"><div class="t">The prompt didn\'t work</div><div class="s">Tell us what happened</div>' +
+      '<div id="fb" hidden><textarea id="fbtext" placeholder="What did your agent do, and where did it stop?"></textarea>' +
+      '<button class="send" id="fbsend">Send</button></div></div>' +
+      "</div>" +
+      '<div class="links"><button class="link" id="sql">Just give me the SQL</button><div id="sqlbox" hidden></div>' +
+      '<button class="link" id="later">I\'ll connect it later</button><div id="laterbox" hidden></div></div>' +
+      "</div></div>";
+  }
+
+  function bindReady() {
+    items = [];
+    var copy = document.getElementById("copy");
+    if (!PUBLIC_PROMPT && !promptMd) {
+      copy.disabled = true;
+      fetch("prompt.md")
+        .then(function (r) { if (!r.ok) throw new Error(); return r.text(); })
+        .then(function (t) { promptMd = t; copy.disabled = false; })
+        .catch(function () { showErr("Couldn't load the instructions. Reload the page to try again."); });
+    }
+    copy.onclick = function () {
+      var text = clipboardPrompt();
+      var done = function () {
+        copy.innerHTML = '<span>Copied</span>' + CHECK_ICON;
+        setTimeout(function () { copy.innerHTML = '<span id="copylabel">Copy prompt</span>' + COPY_ICON; }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text); done(); });
+      } else { legacyCopy(text); done(); }
+    };
+    var conn = document.getElementById("connected");
+    var failed = document.getElementById("failed");
+    var rows = [conn, document.getElementById("genie"), failed];
+    rows.forEach(function (el) {
+      el.addEventListener("mouseenter", function () { rows.forEach(function (x) { x.classList.toggle("hl", x === el); }); });
+    });
+    failed.addEventListener("click", function (e) {
+      if (e.target.closest("#fb")) return;
+      var fb = document.getElementById("fb");
+      fb.hidden = !fb.hidden;
+      if (!fb.hidden) { fb.classList.add("reveal"); document.getElementById("fbtext").focus(); }
+    });
+    document.getElementById("fbsend").onclick = function () {
+      var text = document.getElementById("fbtext").value.trim();
+      if (!text) return;
+      fetch("api/feedback", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: text, answers: S.a }) })
+        .then(function (r) {
+          if (!r.ok) throw new Error(r.status === 413 ? "That's too long to send. Shorten it and try again." : "");
+          failed.innerHTML = '<div class="t">Thanks. We\'ll look at what happened.</div>';
+          failed.classList.add("reveal");
+        })
+        .catch(function (e) { showErr(e.message || "Couldn't send that. Your text is still here; try again."); });
+    };
+    document.getElementById("sql").onclick = function () {
+      var box = document.getElementById("sqlbox");
+      if (box.hidden) { box.innerHTML = '<div class="code reveal">' + esc(sqlSnippet()) + "</div>"; }
+      box.hidden = !box.hidden;
+    };
+    document.getElementById("later").onclick = function () {
+      var box = document.getElementById("laterbox");
+      box.innerHTML = '<div class="note reveal">Your prompt stays here. Come back anytime.</div>';
+      box.hidden = false;
+    };
+  }
+
+  function legacyCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { e.preventDefault(); back(); return; }
+    if (!items.length) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); setHl(Math.min(items.length - 1, hl + 1)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setHl(Math.max(0, hl - 1)); }
+    else if (e.key === "Enter") {
+      var el = items[hl];
+      if (!el || el.dataset.input) return;
+      e.preventDefault();
+      el.click();
+    }
+  });
+
+  render("fwd");
+})();
+</script>
+</body>
+</html>

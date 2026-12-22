@@ -1,0 +1,17 @@
+bundle:
+  name: first-dataset-onboarding
+
+include:
+  - resources/*.yml
+
+variables:
+  app_name:
+    description: "App name (lowercase, digits, hyphens; max 30 chars)"
+    default: first-dataset-onboarding
+  prompt_url:
+    description: "Public URL of prompt.md that coding agents read, pinned to a commit so deployed apps don't change when main does. Point it at the new commit when prompt.md changes. Set to inline to copy the full instructions instead."
+    default: https://raw.githubusercontent.com/databricks-solutions/databricks-dab-examples/fddfa3e95e28c74481683bfe2b56b0fbf66ab0c3/knowledge-base/first-dataset-onboarding/prompt.md
+
+targets:
+  default:
+    mode: development

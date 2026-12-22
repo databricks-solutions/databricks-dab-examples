@@ -16,6 +16,7 @@ The repository is organized into multiple folders, each representing a distinct 
 - [`knowledge-base/metric-views`](knowledge-base/metric-views): DAB project including dimensional model, Metric Views, and an AI/BI dashboard
 - [`knowledge-base/uv_bundle`](knowledge-base/uv_bundle) DAB project that includes uv as a package manager. Also includes unit testing examples with [databricks-connect](https://docs.databricks.com/aws/en/dev-tools/databricks-connect/python)
 - [`knowledge-base/startup-signal`](knowledge-base/startup-signal) React + Express SaaS metrics dashboard backed by Lakebase Postgres, designed for one-click Open in Databricks deployment
+- [`knowledge-base/first-dataset-onboarding`](knowledge-base/first-dataset-onboarding) Onboarding app that hands a new user a prompt for their coding agent, which turns their data in S3, ADLS, or GCS into a Unity Catalog table
 - [`sts-dabs-demo`](sts-dabs-demo) DABs simple project that includes many CICD pipeline definitions
 
 
