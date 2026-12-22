@@ -152,7 +152,7 @@ aws login --profile first-dataset --region <bucket-region>
 aws sts get-caller-identity --profile first-dataset
 ```
 
-Run `aws login` in the foreground, with nothing piped after it. It opens the user's browser and waits until they finish, which can take a few minutes, so allow a long timeout. Don't run it in the background or restart it: a restart makes the earlier link stop working. If the page shows no account, ask the user to sign in to the AWS console in that browser, then run it again. Use `--remote` only if the user says their browser is on another computer.
+Run `aws login` in the foreground, with nothing piped after it. It opens the user's browser and waits until they finish, which can take a few minutes, so allow a long timeout. Don't run it in the background or restart it while it's waiting: a restart makes the earlier link stop working. It waits about 10 minutes. If it exits with "The pending authorization ... has expired", run it once more and tell the user to sign in in the new tab, since the old one won't work. If the page shows no account, ask the user to sign in to the AWS console in that browser, then run it again. Use `--remote` only if the user says their browser is on another computer.
 
 If the account signs in through IAM Identity Center, use `aws configure sso --profile first-dataset` instead. Take the start URL and SSO region from the account's AWS access portal; don't guess them.
 
