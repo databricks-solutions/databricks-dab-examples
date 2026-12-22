@@ -10,7 +10,7 @@ variables:
     default: first-dataset-onboarding
   prompt_url:
     description: "Public URL of prompt.md that coding agents read, pinned to a commit so deployed apps don't change when main does. Point it at the new commit when prompt.md changes. Set to inline to copy the full instructions instead."
-    default: https://raw.githubusercontent.com/databricks-solutions/databricks-dab-examples/fddfa3e95e28c74481683bfe2b56b0fbf66ab0c3/knowledge-base/first-dataset-onboarding/prompt.md
+    default: https://raw.githubusercontent.com/databricks-solutions/databricks-dab-examples/a068e3f40126fc8eb70848aa59ad8da9a33c4c42/knowledge-base/first-dataset-onboarding/prompt.md
 
 targets:
   default:
